@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Uhakiki wa OTP{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[calc(100vh-200px)]">
+  <div class="w-full max-w-md">
+    <div class="bg-white rounded-xl card-shadow p-8">
+      
+      <!-- Logo & Title -->
+      <div class="flex flex-col items-center mb-8">
+        <img src="{% static 'images/vodacom_tz.png' %}" alt="Vodacom Logo" class="w-20 h-auto mb-4 rounded-lg shadow-sm">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Uhakiki wa OTP</h2>
+        <p class="text-gray-600">Hatua ya 3 kati ya 3: Uhakiki wa Mwisho</p>
+      </div>
+      
+      <!-- Instruction Text -->
+      <p class="text-gray-700 mb-6 text-center">
+        Tafadhali ingiza tarakimu 6 za OTP zilizotumwa kwenda <strong>{{ loan_app.vodacom_number }}</strong>
+      </p>
+
+      <!-- OTP Input Form -->
+      <form method="POST" novalidate class="space-y-6">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="verify_otp">
+        
+        <!-- 6-Digit OTP Input Boxes -->
+        <div class="flex justify-center gap-2 mb-6 max-w-full px-2">
+          <input 
+            type="tel" 
+            maxlength="1" 
+            class="otp-box w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-bold border-2 border-[#E60000] rounded-lg focus:ring-2 focus:ring-[#E60000] focus:border-transparent focus:outline-none bg-white" 
+            inputmode="numeric"
+            pattern="[0-9]*"
+            data-index="0"
+          />
+          <input 
+            type="tel" 
+            maxlength="1" 
+            class="otp-box w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-bold border-2 border-[#E60000] rounded-lg focus:ring-2 focus:ring-[#E60000] focus:border-transparent focus:outline-none bg-white" 
+            inputmode="numeric"
+            pattern="[0-9]*"
+            data-index="1"
+          />
+          <input 
+            type="tel" 
+            maxlength="1" 
+            class="otp-box w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-bold border-2 border-[#E60000] rounded-lg focus:ring-2 focus:ring-[#E60000] focus:border-transparent focus:outline-none bg-white" 
+            inputmode="numeric"
+            pattern="[0-9]*"
+            data-index="2"
+          />
+          <input 
+            type="tel" 
+            maxlength="1" 
+            class="otp-box w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-bold border-2 border-[#E60000] rounded-lg focus:ring-2 focus:ring-[#E60000] focus:border-transparent focus:outline-none bg-white" 
+            inputmode="numeric"
+            pattern="[0-9]*"
+            data-index="3"
+          />
+          <input 
+            type="tel" 
+            maxlength="1" 
+            class="otp-box w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-bold border-2 border-[#E60000] rounded-lg focus:ring-2 focus:ring-[#E60000] focus:border-transparent focus:outline-none bg-white" 
+            inputmode="numeric"
+            pattern="[0-9]*"
+            data-index="4"
+          />
+          <input 
+            type="tel" 
+            maxlength="1" 
+            class="otp-box w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-bold border-2 border-[#E60000] rounded-lg focus:ring-2 focus:ring-[#E60000] focus:border-transparent focus:outline-none bg-white" 
+            inputmode="numeric"
+            pattern="[0-9]*"
+            data-index="5"
+          />
+        </div>
+        
+        <!-- Hidden input to store complete OTP -->
+        <input type="hidden" id="otp-field" name="otp" value="">
+
+        <!-- Submit Button -->
+        <button 
+          type="submit" 
+          class="w-full vodacom-gradient text-white font-bold py-3 rounded-lg hover:shadow-lg transition transform hover:scale-[1.01]"
+        >
+          Hakiki OTP
+        </button>
+      </form>
+
+      <!-- Security Note & Countdown -->
+      <div class="mt-6 p-4 bg-blue-50 rounded-lg text-center">
+        <p class="text-sm text-gray-700 mb-2">
+          <i class="uil uil-clock text-red-600 mr-2"></i>
+          OTP itaisha baada ya: <span id="countdown" class="font-bold text-red-600">60</span> sekunde
+        </p>
+        <button type="button" id="resend-btn" class="text-sm text-blue-600 font-semibold opacity-50 cursor-not-allowed" disabled>
+          Tuma tena OTP
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // OTP box auto-advance functionality
+  const otpBoxes = document.querySelectorAll('.otp-box');
+  otpBoxes.forEach((box, index) => {
+    box.addEventListener('input', function(e) {
+      // Handle paste or multiple characters
+      if (this.value.length > 1) {
+        this.value = this.value.charAt(0);
+      }
+      
+      // Only allow numeric input
+      this.value = this.value.replace(/[^0-9]/g, '');
+      
+      if (this.value.length === 1) {
+        if (index < 5) {
+          otpBoxes[index + 1].focus();
+        }
+      }
+      updateOtpField();
+    });
+
+    box.addEventListener('keydown', function(e) {
+      if (e.key === 'Backspace') {
+        if (this.value === '' && index > 0) {
+          otpBoxes[index - 1].focus();
+        }
+      }
+    });
+    
+    // Select text on focus for easier mobile entry
+    box.addEventListener('focus', function() {
+      this.select();
+    });
+  });
+
+  function updateOtpField() {
+    const otp = Array.from(document.querySelectorAll('.otp-box'))
+      .map(box => box.value)
+      .join('');
+    document.getElementById('otp-field').value = otp;
+    
+    // Auto-submit if 6 digits are entered
+    if (otp.length === 6) {
+      document.querySelector('form').submit();
+    }
+  }
+
+  // Countdown Logic
+  let timeLeft = 60;
+  const countdownElement = document.getElementById('countdown');
+  const resendBtn = document.getElementById('resend-btn');
+
+  const timer = setInterval(() => {
+    timeLeft--;
+    countdownElement.textContent = timeLeft;
+    
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      resendBtn.disabled = false;
+      resendBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      resendBtn.classList.add('hover:text-blue-800');
+    }
+  }, 1000);
+</script>
+{% endblock %}

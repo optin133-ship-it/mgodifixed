@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Mgodi Mkopo - Vodacom Tanzania{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'images/vodacom_logo.png' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .vodacom-gradient {
+            background: linear-gradient(135deg, #E60000 0%, #000000 100%);
+        }
+        
+        .vodacom-red {
+            color: #E60000;
+        }
+        
+        .card-shadow {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="{% url 'landing_page' %}" class="flex items-center gap-2">
+                <img src="{% static 'images/vodacom_logo.png' %}" alt="Vodacom" class="h-10">
+                <span class="font-bold text-xl vodacom-red">
+                    MGODI
+                </span>
+            </a>
+            <nav class="flex gap-6">
+                <a href="{% url 'landing_page' %}" class="text-gray-600 hover:text-blue-600 flex items-center gap-2">
+                    <i class="uil uil-home"></i> <span class="hidden sm:inline">Nyumbani</span>
+                </a>
+                <a href="#" class="text-gray-600 hover:text-blue-600 flex items-center gap-2">
+                    <i class="uil uil-list-ul"></i> <span class="hidden sm:inline">Kumbukumbu</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 py-4">
+        {% for message in messages %}
+        <div class="p-4 rounded-lg mb-4 {% if message.tags %}bg-{{ message.tags }}-100 text-{{ message.tags }}-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p>&copy; 2026 Mgodi Mkopo Tanzania. Haki zote zimehifadhiwa.</p>
+            <p class="text-sm mt-2">
+                NB: Ustahiki wa mkopo utategemea na kutofautiana kutoka kwa mteja mmoja hadi mwingine.
+            </p>
+        </div>
+    </footer>
+</body>
+</html>

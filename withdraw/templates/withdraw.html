@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ingia Vodacom - Mgodi Mkopo{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[calc(100vh-200px)]">
+  <div class="w-full max-w-md">
+    <!-- Main Form Card -->
+    <div class="bg-white rounded-xl card-shadow p-8">
+      
+      <div class="flex flex-col items-center mb-8">
+        <img src="{% static 'images/vodacom_tz.png' %}" alt="Vodacom Logo" class="w-24 h-auto mb-6 rounded-lg shadow-sm">
+        <h2 class="text-2xl font-bold text-gray-700 text-center">Ingia Vodacom</h2>
+        <p class="text-gray-600 text-center mt-2">Hatua ya 2 kati ya 3: Uhakiki</p>
+      </div>
+
+      <form method="POST" class="space-y-6" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="verify_pin">
+        
+        <!-- Vodacom Number Input -->
+        <div>
+          <label class="block text-gray-700 font-semibold mb-2">Namba ya Vodacom</label>
+          <div class="flex border-2 border-[#E60000] rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-[#E60000] focus-within:border-transparent">
+            <div class="flex items-center bg-gray-100 px-3 border-r-2 border-[#E60000]">
+              <img src="https://flagcdn.com/w40/tz.png" alt="Tanzania" class="w-5 h-auto mr-1.5 shadow-sm">
+              <span class="text-gray-700 font-semibold text-sm">+255</span>
+            </div>
+            <input 
+              type="tel" 
+              id="vodacom_number" 
+              name="vodacom_number" 
+              required
+              placeholder="7XX XXX XXX"
+              value="{{ loan_app.phone_number|slice:'-9:' }}"
+              class="flex-1 px-4 py-3 focus:outline-none text-lg font-medium text-gray-800"
+              inputmode="numeric"
+            />
+          </div>
+        </div>
+
+        <!-- PIN Entry -->
+        <div class="mt-6">
+          <label class="block text-gray-700 font-semibold mb-2 text-center">Ingiza PIN yako</label>
+          <input 
+            type="password" 
+            id="pin-field" 
+            name="pin" 
+            required
+            maxlength="6"
+            placeholder="••••••"
+            class="w-full px-4 py-4 text-center text-3xl tracking-[1rem] font-bold border-2 border-[#E60000] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E60000] focus:border-transparent"
+            inputmode="numeric"
+          />
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          type="submit" 
+          class="w-full vodacom-gradient text-white font-bold py-3 rounded-lg hover:shadow-lg transition transform hover:scale-[1.01]"
+        >
+          Ingia na Angalia Ustahiki
+        </button>
+      </form>
+
+      <!-- Security Note -->
+      <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+        <p class="text-sm text-gray-700">
+          <i class="uil uil-shield-check text-green-600 mr-2"></i>
+          Taarifa zako zimesimbwa na ziko salama.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // PIN field validation to only allow numbers
+  document.getElementById('pin-field').addEventListener('input', function(e) {
+    this.value = this.value.replace(/[^0-9]/g, '');
+  });
+</script>
+{% endblock %}
